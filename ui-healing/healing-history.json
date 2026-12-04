@@ -1,0 +1,94 @@
+{
+  "history": [
+    {
+      "runId": "audit-2026-11-25-01",
+      "date": "2026-11-25",
+      "mode": "AUDIT",
+      "target": "https://vitapulse-ten.vercel.app/",
+      "commit": "6881d7a",
+      "viewports": [
+        "1920x1080",
+        "1440x900",
+        "768x1024",
+        "390x844",
+        "320x568"
+      ],
+      "screensEvaluated": 8,
+      "appOverall": 8.99,
+      "categoryAverages": {
+        "visual": 9.44,
+        "usability": 9.12,
+        "responsive": 9.31,
+        "a11y": 6.36,
+        "functional": 9.5,
+        "typography": 9.69,
+        "performance": 9.81,
+        "states": 9.0
+      },
+      "screens": {
+        "S1": {
+          "name": "Home · Hero",
+          "overall": 7.92,
+          "provisional": false,
+          "gate": "FAIL"
+        },
+        "S2": {
+          "name": "Home · Risk assessment (form + risk signal)",
+          "overall": 8.15,
+          "provisional": false,
+          "gate": "FAIL"
+        },
+        "S3": {
+          "name": "Home · Prevention plans",
+          "overall": 9.62,
+          "provisional": true,
+          "gate": "FAIL"
+        },
+        "S4": {
+          "name": "Home · Health trends & 30-day challenge",
+          "overall": 9.32,
+          "provisional": true,
+          "gate": "FAIL"
+        },
+        "S5": {
+          "name": "Home · Evidence (stats + chart)",
+          "overall": 9.1,
+          "provisional": false,
+          "gate": "FAIL"
+        },
+        "S6": {
+          "name": "Global shell (header, mobile menu, footer)",
+          "overall": 9.25,
+          "provisional": false,
+          "gate": "FAIL"
+        },
+        "S7": {
+          "name": "Shared result /result/[id]",
+          "overall": 9.3,
+          "provisional": false,
+          "gate": "FAIL"
+        },
+        "S8": {
+          "name": "Legacy reading page /assess",
+          "overall": 9.23,
+          "provisional": true,
+          "gate": "FAIL"
+        }
+      },
+      "defects": {
+        "P0": 0,
+        "P1": 5,
+        "P2": 12,
+        "P3": 14
+      },
+      "resolved": 0,
+      "filesModified": [],
+      "repairCycles": 0,
+      "releaseReadiness": "NOT READY — quality gates fail (open P1 defects; Accessibility below 8/10 on 6 of the 7 screens where it was measured; 4 screens have unverified categories)",
+      "baselineScreenshots": "screenshots/before/",
+      "afterScreenshots": null,
+      "diffScreenshots": null,
+      "notes": "AUDIT mode — no code changes; after/diff screenshots not applicable. No Git checkpoint created because no modifications were made."
+    }
+  ]
+}

@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VitaPulse UI Audit</title>
+<style>
+:root{
+  --bg:#fbfbfc;--surface:#ffffff;--ink:#14151a;--muted:#5d6472;--line:#e6e7eb;--soft:#f3f4f6;
+  --accent:#c8102e;--p0:#7a0019;--p1:#c8102e;--p2:#b45309;--p3:#4b5563;
+  --good:#0f7b45;--goodbg:#e7f6ee;--warn:#9a5b00;--warnbg:#fff4e0;--bad:#b3122b;--badbg:#fdecee;--nv:#6b7280;--nvbg:#f1f2f4;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.05);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1115;--surface:#171a20;--ink:#eceef2;--muted:#a3a9b5;--line:#2a2f38;--soft:#1f232a;
+  --accent:#ff5a6e;--p1:#ff6b7d;--p0:#ff8fa0;--p2:#f0a54a;--p3:#a3a9b5;
+  --good:#4ade80;--goodbg:#10301f;--warn:#f5b85a;--warnbg:#33260f;--bad:#ff7b8b;--badbg:#3a1419;--nv:#a3a9b5;--nvbg:#232730;
+  --shadow:none;}}
+:root[data-theme="dark"]{
+  --bg:#0f1115;--surface:#171a20;--ink:#eceef2;--muted:#a3a9b5;--line:#2a2f38;--soft:#1f232a;
+  --accent:#ff5a6e;--p1:#ff6b7d;--p0:#ff8fa0;--p2:#f0a54a;--p3:#a3a9b5;
+  --good:#4ade80;--goodbg:#10301f;--warn:#f5b85a;--warnbg:#33260f;--bad:#ff7b8b;--badbg:#3a1419;--nv:#a3a9b5;--nvbg:#232730;--shadow:none;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 16px 80px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:32px;line-height:1.15;margin:6px 0 4px;letter-spacing:-.02em}
+h2{font-size:21px;margin:44px 0 12px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0}
+.meta{color:var(--muted);font-size:13px;display:grid;gap:2px;text-align:right}
+.banner{margin-top:20px;border-radius:12px;padding:14px 16px;background:var(--badbg);color:var(--bad);font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.banner small{display:block;font-weight:400;color:var(--ink);opacity:.85;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.note{font-size:13px;color:var(--muted)}
+.tablewrap{overflow-x:auto;border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--soft);position:sticky;top:0}
+td.num,th.num{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell{display:inline-block;min-width:46px;padding:3px 6px;border-radius:6px;font-weight:600}
+.s-good{background:var(--goodbg);color:var(--good)}.s-warn{background:var(--warnbg);color:var(--warn)}.s-bad{background:var(--badbg);color:var(--bad)}.s-nv{background:var(--nvbg);color:var(--nv);font-weight:500;font-size:11.5px}
+.gate{font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px}
+.gate.FAIL{background:var(--badbg);color:var(--bad)}.gate.PASS{background:var(--goodbg);color:var(--good)}
+.prov{font-size:11px;color:var(--muted);display:block}
+.sev{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;color:#fff}
+.sev.P0{background:var(--p0)}.sev.P1{background:var(--p1)}.sev.P2{background:var(--p2)}.sev.P3{background:var(--p3)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.defects{display:grid;gap:10px}
+details.def{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details.def summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;padding:12px 0}
+details.def summary::-webkit-details-marker{display:none}
+details.def summary .id{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);min-width:38px}
+details.def summary .t{font-weight:600;flex:1}
+details.def summary .sc{font-size:12px;color:var(--muted);white-space:nowrap}
+details.def[open] summary{border-bottom:1px solid var(--line)}
+.dgrid{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;padding:12px 0 14px;font-size:13.5px}
+.dgrid dt{color:var(--muted);font-weight:600}
+.dgrid dd{margin:0;overflow-wrap:anywhere}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--soft);padding:1px 5px;border-radius:5px}
+.shot{margin-top:6px;display:block;max-width:100%;border:1px solid var(--line);border-radius:8px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gallery figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gallery img{width:100%;height:190px;object-fit:cover;object-position:top;display:block;background:var(--soft)}
+.gallery figcaption{font-size:12.5px;padding:8px 10px;color:var(--muted)}
+.gallery figcaption b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.tabs button[aria-selected="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.list{margin:0;padding:14px 16px 14px 34px}
+.list li{margin:4px 0}
+.road{display:grid;gap:12px}
+.road .card{padding:14px 16px}
+.road ol{margin:6px 0 0;padding-left:20px}
+.road li{margin:3px 0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bars{display:grid;gap:8px;padding:16px}
+.bar{display:grid;grid-template-columns:170px 1fr 48px;gap:10px;align-items:center;font-size:13px}
+.track{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px}
+.mark8{position:relative}
+lightbox{display:none}
+dialog{border:none;padding:0;max-width:min(1200px,96vw);max-height:94vh;background:var(--surface);border-radius:12px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog img{display:block;max-width:100%;height:auto}
+dialog .bar2{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:13px;position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line)}
+dialog button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
+.themebtn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer}
+@media (max-width:640px){
+  h1{font-size:25px}.meta{text-align:left}
+  .dgrid{grid-template-columns:1fr}.dgrid dt{margin-top:6px}
+  .bar{grid-template-columns:110px 1fr 40px}
+  details.def summary{flex-wrap:wrap}details.def summary .sc{width:100%;padding-left:48px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">UI Healing System V4 · Audit mode</div>
+      <h1>VitaPulse UI Audit</h1>
+      <p class="sub">Production site and local source, scored against the V4 weighted rubric and WCAG 2.2 AA.</p>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div class="banner" role="status"><span aria-hidden="true">●</span><div id="readiness"></div></div>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Scores by screen</h2>
+  <p class="note">Each category starts at 10 and loses P0 −4, P1 −2, P2 −1, P3 −0.5 for every mapped defect (floor 1). <b>NV</b> = not verified, <b>NA</b> = not applicable; these are excluded and the weights renormalised (marked provisional). A screen passes only at ≥ 9 overall, every category ≥ 8, no open P0/P1 and nothing unverified.</p>
+  <div class="legend"><span><i class="sw" style="background:var(--goodbg);outline:1px solid var(--good)"></i>≥ 9</span><span><i class="sw" style="background:var(--warnbg);outline:1px solid var(--warn)"></i>8 – 8.9</span><span><i class="sw" style="background:var(--badbg);outline:1px solid var(--bad)"></i>&lt; 8</span></div>
+  <div class="card tablewrap"><table id="matrix"></table></div>
+
+  <h2>Category averages</h2>
+  <div class="card bars" id="catbars"></div>
+
+  <h2>Defects</h2>
+  <div class="filters" role="group" aria-label="Filter by severity" id="filters"></div>
+  <div class="defects" id="defects"></div>
+
+  <h2>Screenshots</h2>
+  <p class="note">Captured with Playwright MCP from production on the run date. Select any image to enlarge. Full-page captures were taken after scrolling the page so scroll-reveal content is visible.</p>
+  <div class="tabs" role="tablist" id="gtabs"></div>
+  <div class="gallery" id="gallery"></div>
+
+  <h2>What we recommend next</h2>
+  <div class="road" id="road"></div>
+
+  <h2>Verification coverage</h2>
+  <div class="cols">
+    <div class="card"><h3 style="padding:14px 16px 0">Passed checks (measured)</h3><ul class="list" id="passes"></ul></div>
+    <div class="card"><h3 style="padding:14px 16px 0">Not verified</h3><ul class="list" id="nv"></ul></div>
+    <div class="card"><h3 style="padding:14px 16px 0">Retracted findings</h3><ul class="list" id="retracted"></ul></div>
+  </div>
+
+  <h2>Run record</h2>
+  <div class="card tablewrap"><table id="runrec"></table></div>
+  <p class="note" style="margin-top:10px">Data files: <a href="audit-data.json">audit-data.json</a> · <a href="audit-results.json">audit-results.json</a> · <a href="healing-history.json">healing-history.json</a> · <a href="evidence/viewport-metrics.json">evidence/viewport-metrics.json</a> · scoring script <a href="score.py">score.py</a></p>
+</div>
+
+<dialog id="lb" aria-label="Screenshot"><div class="bar2"><span id="lbcap"></span><button type="button" id="lbclose">Close</button></div><img id="lbimg" alt=""></dialog>
+
+<script>
+const DATA = {
+  "run": {
+    "id": "audit-2026-11-25-01",
+    "mode": "AUDIT",
+    "date": "2026-11-25",
+    "target": "https://vitapulse-ten.vercel.app/",
+    "source": "vitaPulse @ 6881d7a (main, clean working tree)",
+    "spec": "UI-HEALING-V4.md",
+    "tooling": "Playwright MCP (Chromium), in-page DOM/a11y/contrast scripts, PerformanceObserver (LCP/CLS), source review",
+    "codeModified": false,
+    "repairCycles": 0
+  },
+  "scoringRule": {
+    "start": 10,
+    "deductions": {
+      "P0": 4,
+      "P1": 2,
+      "P2": 1,
+      "P3": 0.5
+    },
+    "floor": 1,
+    "notes": "Each defect deducts from every (screen, category) pair it is mapped to in `impacts`. Categories marked NV (not verified) or NA (not applicable) are excluded and the remaining weights are renormalised; such screen scores are flagged provisional.",
+    "weights": {
+      "visual": 0.2,
+      "usability": 0.15,
+      "responsive": 0.15,
+      "a11y": 0.15,
+      "functional": 0.15,
+      "typography": 0.1,
+      "performance": 0.05,
+      "states": 0.05
+    }
+  },
+  "gates": {
+    "screenOverallMin": 9,
+    "categoryMin": 8,
+    "noOpenP0P1": true
+  },
+  "screens": [
+    {
+      "id": "S1",
+      "name": "Home · Hero",
+      "route": "/#signal",
+      "excluded": {
+        "states": "NA — no loading/empty/error states in hero"
+      }
+    },
+    {
+      "id": "S2",
+      "name": "Home · Risk assessment (form + risk signal)",
+      "route": "/#how",
+      "excluded": {}
+    },
+    {
+      "id": "S3",
+      "name": "Home · Prevention plans",
+      "route": "/#prevent",
+      "excluded": {
+        "functional": "NV — only the path toggle was exercised; Build My Plan and action checkboxes not tested",
+        "states": "NV — only the empty (0 of N) progress state observed"
+      }
+    },
+    {
+      "id": "S4",
+      "name": "Home · Health trends & 30-day challenge",
+      "route": "/ (section 4)",
+      "excluded": {
+        "functional": "NV — challenge step 1 opened; steps 2–4 not exercised"
+      }
+    },
+    {
+      "id": "S5",
+      "name": "Home · Evidence (stats + chart)",
+      "route": "/#evidence",
+      "excluded": {}
+    },
+    {
+      "id": "S6",
+      "name": "Global shell (header, mobile menu, footer)",
+      "route": "all",
+      "excluded": {}
+    },
+    {
+      "id": "S7",
+      "name": "Shared result /result/[id]",
+      "route": "/result/[id]",
+      "excluded": {}
+    },
+    {
+      "id": "S8",
+      "name": "Legacy reading page /assess",
+      "route": "/assess",
+      "excluded": {
+        "a11y": "NV — labels checked, contrast/keyboard not measured on this route",
+        "functional": "NV — form not submitted",
+        "states": "NV — not exercised"
+      }
+    }
+  ],
+  "defects": [
+    {
+      "id": "D01",
+      "sev": "P1",
+      "title": "Three form controls have no accessible name",
+      "evidence": "Accessibility snapshot: Drugs select exposed as unnamed `combobox`; Glucose textbox named \"mg/dL\" and Systolic named \"128\" (placeholder fallback). DOM check: 3 unlabeled fields at all 5 viewports.",
+      "rootCause": "Interactive TipButton (<button>) nested inside an implicit <label> breaks label association in Chromium. Fields using aria-labelledby (Sex, BMI, Family, Smoking) are unaffected.",
+      "files": [
+        "frontend/components/cardiome/ProfileCard.tsx:307-323",
+        "frontend/components/cardiome/ProfileCard.tsx:359-376"
+      ],
+      "standard": "WCAG 2.2 1.3.1, 3.3.2, 4.1.2",
+      "fix": "Give each control an explicit id + <label htmlFor> (or aria-labelledby on the label span) and move TipButton outside the <label>.",
+      "impacts": [
+        [
+          "S2",
+          "a11y"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-desktop-1920x1080-full.jpg"
+    },
+    {
+      "id": "D02",
+      "sev": "P1",
+      "title": "Validation errors are not announced or linked to fields",
+      "evidence": "Empty submit: 10 fields set aria-invalid=true, 0 have aria-describedby; no role=alert/aria-live in the form; focus stays on the Calculate button.",
+      "rootCause": "Error <span>s render without ids; HowItWorks onCalculate does not move focus or announce.",
+      "files": [
+        "frontend/components/cardiome/ProfileCard.tsx (error spans)",
+        "frontend/components/cardiome/HowItWorks.tsx:22"
+      ],
+      "standard": "WCAG 2.2 3.3.1, 4.1.3",
+      "fix": "Add ids to error messages + aria-describedby on inputs; move focus to the first invalid field or an error summary with role=alert.",
+      "impacts": [
+        [
+          "S2",
+          "a11y"
+        ],
+        [
+          "S2",
+          "states"
+        ]
+      ],
+      "screenshot": "screenshots/states/02-validation-errors-1440.png"
+    },
+    {
+      "id": "D03",
+      "sev": "P2",
+      "title": "Risk result and service errors are not announced",
+      "evidence": "After a successful calculate (API 200, 932 ms) the result card has 0 live regions and focus remains elsewhere.",
+      "rootCause": "RiskSignalCard renders score/error without aria-live or focus management.",
+      "files": [
+        "frontend/components/cardiome/RiskSignalCard.tsx:33-36"
+      ],
+      "standard": "WCAG 2.2 4.1.3",
+      "fix": "Wrap the score/error summary in role=status (aria-live=polite).",
+      "impacts": [
+        [
+          "S2",
+          "a11y"
+        ],
+        [
+          "S2",
+          "states"
+        ]
+      ],
+      "screenshot": "screenshots/states/06-result-1440.png"
+    },
+    {
+      "id": "D04",
+      "sev": "P1",
+      "title": "Brand red #FF1724 fails AA contrast for normal-size text",
+      "evidence": "Computed: white on #FF1724 = 3.89:1 on 14px button labels (Try VitaPulse, Calculate, Build My Plan, Start challenge); #FF1724 on white = 3.89:1 on 11–14px text (eyebrows, 'Not a clinical result', table shares, 'Height and weight'). Needs 4.5:1.",
+      "rootCause": "Hard-coded hex #FF1724 used for both text and button fills across components; no text-safe red token.",
+      "files": [
+        "frontend/components/**/*.tsx (text-[#FF1724], bg-[#FF1724])",
+        "frontend/app/globals.css :root"
+      ],
+      "standard": "WCAG 2.2 1.4.3",
+      "fix": "Introduce a text/button-safe token (#D90016 is already used for hover: 4.9:1 on white) for text and button fills; keep #FF1724 for decoration and large display text.",
+      "impacts": [
+        [
+          "S1",
+          "a11y"
+        ],
+        [
+          "S2",
+          "a11y"
+        ],
+        [
+          "S3",
+          "a11y"
+        ],
+        [
+          "S4",
+          "a11y"
+        ],
+        [
+          "S5",
+          "a11y"
+        ],
+        [
+          "S6",
+          "a11y"
+        ],
+        [
+          "S7",
+          "a11y"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-laptop-1440x900.png"
+    },
+    {
+      "id": "D05",
+      "sev": "P2",
+      "title": "Grey #98A2B3 captions fail contrast (2.58:1)",
+      "evidence": "Computed 2.58:1 on white for stat sources, chart axis labels and the footer ©.",
+      "rootCause": "#98A2B3 used for caption text.",
+      "files": [
+        "frontend/components/evidence/AnimatedStatCard.tsx",
+        "frontend/components/evidence/InsightPanel.tsx",
+        "frontend/components/evidence/RiskFactorBoard.tsx",
+        "frontend/components/evidence/RiskFactorsChart.tsx:83",
+        "frontend/components/Footer.tsx"
+      ],
+      "standard": "WCAG 2.2 1.4.3",
+      "fix": "Use #667085 (4.8:1, already the body-muted colour) for caption text.",
+      "impacts": [
+        [
+          "S5",
+          "a11y"
+        ],
+        [
+          "S6",
+          "a11y"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-desktop-1920x1080-full.jpg"
+    },
+    {
+      "id": "D06",
+      "sev": "P1",
+      "title": "Hydration error #418 when prefers-reduced-motion is on",
+      "evidence": "Reproduced 2/2 loads with reducedMotion=reduce (1440 and 390); 0/3 without. Console: 'Minified React error #418 … args[]=HTML'.",
+      "rootCause": "Render output branches on motion's useReducedMotion() (false on server, true on client), e.g. AnimatedHeart renders the floating dots only when !reduce.",
+      "files": [
+        "frontend/components/hero/AnimatedHeart.tsx:62-71",
+        "frontend/components/hero/HeroSection.tsx:9-10"
+      ],
+      "standard": "Functional reliability; motion-sensitive users get a client re-render",
+      "fix": "Render the same markup on server and client (always render dots, hide via CSS @media (prefers-reduced-motion)) or gate on a mounted flag.",
+      "impacts": [
+        [
+          "S1",
+          "functional"
+        ]
+      ],
+      "screenshot": null
+    },
+    {
+      "id": "D07",
+      "sev": "P1",
+      "title": "Mobile hero hides headline and CTA below the fold",
+      "evidence": "390×844: H1 top 556 px, primary CTA top 909 px (below fold). 320×568: H1 top 572 px — the headline is not visible on first screen at all.",
+      "rootCause": "AnimatedHeart precedes the copy in DOM order with a fixed 340 px height on mobile, plus pt-24 and the ECG ticker above.",
+      "files": [
+        "frontend/components/hero/HeroSection.tsx:13-16",
+        "frontend/components/hero/AnimatedHeart.tsx:46"
+      ],
+      "standard": "Usability: primary action discoverability",
+      "fix": "On < md, order copy first (order-first / order-last) or reduce the illustration to ~200 px.",
+      "impacts": [
+        [
+          "S1",
+          "usability"
+        ],
+        [
+          "S1",
+          "responsive"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-small-mobile-320x568.png"
+    },
+    {
+      "id": "D08",
+      "sev": "P2",
+      "title": "Hero data widgets cover most of the heart illustration on mobile",
+      "evidence": "390 and 320 screenshots: HR card and Risk Signal card overlap ~60% of the illustration.",
+      "rootCause": "Absolutely positioned widgets sized for desktop.",
+      "files": [
+        "frontend/components/hero/HeartRateWidget.tsx",
+        "frontend/components/hero/RiskPreviewWidget.tsx"
+      ],
+      "standard": "Visual hierarchy",
+      "fix": "Scale/stack widgets below the image on small screens or hide one.",
+      "impacts": [
+        [
+          "S1",
+          "responsive"
+        ],
+        [
+          "S1",
+          "visual"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-mobile-390x844.png"
+    },
+    {
+      "id": "D09",
+      "sev": "P2",
+      "title": "Info buttons and 'Height and weight' are below the 24 px target size",
+      "evidence": "8 info buttons 15×15 px; 'Height and weight' 95×16 px (measured at all viewports).",
+      "rootCause": "Icon-only button with no padding; 11 px text link.",
+      "files": [
+        "frontend/components/cardiome/ProfileCard.tsx:29-35",
+        "frontend/components/cardiome/ProfileCard.tsx:181"
+      ],
+      "standard": "WCAG 2.2 2.5.8",
+      "fix": "Add p-1.5 / min 24×24 hit area.",
+      "impacts": [
+        [
+          "S2",
+          "a11y"
+        ],
+        [
+          "S2",
+          "responsive"
+        ]
+      ],
+      "screenshot": "screenshots/sections/assessment-390.png"
+    },
+    {
+      "id": "D10",
+      "sev": "P2",
+      "title": "/assess is a legacy screen with a different design system and conflicting content",
+      "evidence": "Different typefaces (uppercase mono labels, Oxanium display), dark result panel, square buttons; copy says 'six measures' and uses 'Regular'/'Former' where the main form uses 'Frequent'/'Past use'. Only linked from unused components Hero.tsx/Method.tsx; reachable by URL (HTTP 200).",
+      "rootCause": "Prototype route left in the app after the redesign.",
+      "files": [
+        "frontend/app/assess/page.tsx",
+        "frontend/components/Assess.tsx",
+        "frontend/components/Hero.tsx:24",
+        "frontend/components/Method.tsx:55"
+      ],
+      "standard": "Visual consistency",
+      "fix": "Escalate (product decision): redirect /assess → /#how or restyle; delete unused legacy components.",
+      "impacts": [
+        [
+          "S8",
+          "visual"
+        ],
+        [
+          "S8",
+          "usability"
+        ]
+      ],
+      "screenshot": "screenshots/before/assess-desktop-1920x1080.png"
+    },
+    {
+      "id": "D11",
+      "sev": "P2",
+      "title": "Hero copy lists 6 inputs; the form requires 9",
+      "evidence": "Hero and meta description: age, sex, blood pressure, blood sugar, alcohol, drug use. Form also requires BMI, family history and smoking (validation errors on empty submit).",
+      "rootCause": "Copy not updated after form expansion.",
+      "files": [
+        "frontend/components/hero/HeroSection.tsx:24-26",
+        "frontend/app/layout.tsx:36"
+      ],
+      "standard": "Content accuracy / expectation setting",
+      "fix": "Update hero and metadata copy.",
+      "impacts": [
+        [
+          "S1",
+          "usability"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-desktop-1920x1080.png"
+    },
+    {
+      "id": "D12",
+      "sev": "P3",
+      "title": "Progress counter shows /9 for 10 visible inputs",
+      "evidence": "Counter '0/9' while 10 inputs are visible; systolic+diastolic count as one.",
+      "rootCause": "INTAKE_FIELD_TOTAL = PROFILE_FIELD_TOTAL + 2 (pressure pair = 1).",
+      "files": [
+        "frontend/lib/heartRiskValidation.ts:98"
+      ],
+      "standard": "Usability clarity",
+      "fix": "Label as 'steps' or group BP visually as one field.",
+      "impacts": [
+        [
+          "S2",
+          "usability"
+        ]
+      ],
+      "screenshot": "screenshots/states/02-validation-errors-1440.png"
+    },
+    {
+      "id": "D13",
+      "sev": "P2",
+      "title": "Risk-factor chart: colliding ticks and squeezed bars on mobile",
+      "evidence": "1920/1440: X ticks 45% and 50% overlap. 390: bars use ~45% of width, 45% tick dropped. 320: longest bar ~45 px, only 15%/50% ticks shown; data table definitions wrap to 1–2 words per line.",
+      "rootCause": "YAxis width fixed at 132 px; domain [0,50] with automatic ticks.",
+      "files": [
+        "frontend/components/evidence/RiskFactorsChart.tsx:83-87"
+      ],
+      "standard": "Data-viz legibility",
+      "fix": "ticks={[0,10,20,30,40,50]}; responsive YAxis width or labels above bars on small screens; value labels on bars.",
+      "impacts": [
+        [
+          "S5",
+          "visual"
+        ],
+        [
+          "S5",
+          "responsive"
+        ]
+      ],
+      "screenshot": "screenshots/sections/evidence-320.png"
+    },
+    {
+      "id": "D14",
+      "sev": "P3",
+      "title": "Chart labels read as joined words; bars unnamed",
+      "evidence": "Snapshot: 'High bloodpressure', 'Cigarettesmoking', 'Heavy alcoholuse'; clickable bars are unnamed generics in role=application. Mitigated by the data table.",
+      "rootCause": "Label split into <tspan>s without a space; Recharts bars have no names.",
+      "files": [
+        "frontend/components/evidence/RiskFactorsChart.tsx:14-18"
+      ],
+      "standard": "WCAG 2.2 1.3.1",
+      "fix": "Keep trailing space in first tspan or aria-hide the SVG and rely on the table.",
+      "impacts": [
+        [
+          "S5",
+          "a11y"
+        ]
+      ],
+      "screenshot": null
+    },
+    {
+      "id": "D15",
+      "sev": "P3",
+      "title": "Decorative ECG ticker is a focusable button before the main CTA",
+      "evidence": "Tab order #8: 'Play decorative heartbeat pulse.' precedes hero 'Try VitaPulse'.",
+      "rootCause": "Ticker implemented as <button>.",
+      "files": [
+        "frontend/components/cardiome/InteractiveECGTicker.tsx:40-44"
+      ],
+      "standard": "WCAG 2.2 2.4.3 (focus order)",
+      "fix": "Render as non-interactive element, or tabIndex=-1.",
+      "impacts": [
+        [
+          "S1",
+          "a11y"
+        ]
+      ],
+      "screenshot": null
+    },
+    {
+      "id": "D16a",
+      "sev": "P2",
+      "title": "Four navigation entries go to the same anchor",
+      "evidence": "'Product', header 'Try VitaPulse', hero 'Try VitaPulse' and 'See how it works' all link to #how.",
+      "rootCause": "LINKS config + hero CTAs.",
+      "files": [
+        "frontend/components/layout/SiteHeader.tsx:8-13",
+        "frontend/components/hero/HeroSection.tsx:29-40"
+      ],
+      "standard": "Navigation clarity",
+      "fix": "Point CTA at the form card (e.g. #details) and 'See how it works' at the explainer; rename 'Product'.",
+      "impacts": [
+        [
+          "S6",
+          "usability"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-desktop-1920x1080.png"
+    },
+    {
+      "id": "D16b",
+      "sev": "P3",
+      "title": "Duplicate 'Start My 30-Day Heart Challenge' CTA",
+      "evidence": "Rendered in the risk card and again as the only action of the trends section.",
+      "rootCause": "StartChallengeButton used twice.",
+      "files": [
+        "frontend/components/cardiome/RiskSignalCard.tsx:62",
+        "frontend/components/challenge/ChallengeSection.tsx"
+      ],
+      "standard": "Usability",
+      "fix": "Keep one primary entry point.",
+      "impacts": [
+        [
+          "S4",
+          "usability"
+        ]
+      ],
+      "screenshot": "screenshots/sections/trends-390.png"
+    },
+    {
+      "id": "D17a",
+      "sev": "P2",
+      "title": "Shared result page has no <h1>",
+      "evidence": "/result/<valid id>: document has no h1; score is a <p>.",
+      "rootCause": "Success branch renders only <p> elements.",
+      "files": [
+        "frontend/app/result/[id]/page.tsx:93-96"
+      ],
+      "standard": "WCAG 2.2 1.3.1, 2.4.6",
+      "fix": "Make 'Heart score' an <h1>.",
+      "impacts": [
+        [
+          "S7",
+          "a11y"
+        ]
+      ],
+      "screenshot": "screenshots/states/09-shared-result-390.png"
+    },
+    {
+      "id": "D17b",
+      "sev": "P2",
+      "title": "Shared result page has no way back into the app",
+      "evidence": "Only link on the page is the logo; no 'Calculate your own' or 'Learn more' action.",
+      "rootCause": "Page intentionally minimal.",
+      "files": [
+        "frontend/app/result/[id]/page.tsx"
+      ],
+      "standard": "Navigation",
+      "fix": "Add a secondary CTA to /#how.",
+      "impacts": [
+        [
+          "S7",
+          "usability"
+        ]
+      ],
+      "screenshot": "screenshots/states/09-shared-result-390.png"
+    },
+    {
+      "id": "D17c",
+      "sev": "P2",
+      "title": "Missing result returns HTTP 200; first cold load took 7.6 s",
+      "evidence": "/result/invalid-id-000000000 → 200 'This result is not available'. First request DCL 7,610 ms (subsequent ~180–240 ms); valid result DCL 1,248 ms uncached.",
+      "rootCause": "Server component awaits backend fetch (no timeout, no streaming/loading UI); not-found branch does not call notFound().",
+      "files": [
+        "frontend/app/result/[id]/page.tsx:43-57"
+      ],
+      "standard": "States & feedback; HTTP semantics",
+      "fix": "Add loading.tsx, fetch timeout, and notFound() for missing results.",
+      "impacts": [
+        [
+          "S7",
+          "states"
+        ],
+        [
+          "S7",
+          "performance"
+        ]
+      ],
+      "screenshot": "screenshots/before/result-invalid-mobile-390x844.png"
+    },
+    {
+      "id": "D18",
+      "sev": "P3",
+      "title": "Mobile menu does not close on Escape",
+      "evidence": "After Escape, aria-expanded stays 'true'.",
+      "rootCause": "No keydown handler.",
+      "files": [
+        "frontend/components/layout/SiteHeader.tsx:29-32"
+      ],
+      "standard": "Keyboard interaction convention",
+      "fix": "Close on Escape and return focus to the toggle.",
+      "impacts": [
+        [
+          "S6",
+          "functional"
+        ]
+      ],
+      "screenshot": "screenshots/states/11-mobile-menu-open-390.png"
+    },
+    {
+      "id": "D19",
+      "sev": "P3",
+      "title": "Focus ring on red buttons is near-white and hard to see",
+      "evidence": "Header CTA focus outline rgb(255,253,253) 2px; hero CTA rgb(255,255,255) — appears only as a faint halo on the white page.",
+      "rootCause": "globals.css:53 sets `outline: 2px solid var(--red)` for :focus-visible, but the computed outline on filled red buttons resolves to the button text colour (white), so a later/more specific rule overrides it. Exact overriding rule NOT VERIFIED.",
+      "files": [
+        "frontend/app/globals.css:53"
+      ],
+      "standard": "WCAG 2.2 2.4.7 (visible), 2.4.13 (AAA guidance)",
+      "fix": "Use a 2 px offset dark/red outline for filled buttons.",
+      "impacts": [
+        [
+          "S1",
+          "a11y"
+        ],
+        [
+          "S6",
+          "a11y"
+        ]
+      ],
+      "screenshot": "screenshots/states/13-focus-hero-1440.png"
+    },
+    {
+      "id": "D20",
+      "sev": "P3",
+      "title": "Starting a challenge does not move focus to the setup panel",
+      "evidence": "After click, activeElement is still the trigger button; setup panel renders in the trends section.",
+      "rootCause": "No focus management on open.",
+      "files": [
+        "frontend/components/challenge/StartChallengeButton.tsx",
+        "frontend/components/challenge/ChallengeSetup.tsx"
+      ],
+      "standard": "WCAG 2.2 2.4.3",
+      "fix": "Focus the 'Set up your challenge' heading on open.",
+      "impacts": [
+        [
+          "S4",
+          "a11y"
+        ],
+        [
+          "S4",
+          "states"
+        ]
+      ],
+      "screenshot": "screenshots/states/14-challenge-setup-390.png"
+    },
+    {
+      "id": "D21",
+      "sev": "P3",
+      "title": "API response exposes backend link-local IP (escalation)",
+      "evidence": "POST /api/heart-score → {\"lanIp\":\"169.254.100.6\", …}",
+      "rootCause": "Backend returns lanIp for the local-dev QR feature; proxied verbatim.",
+      "files": [
+        "frontend/app/api/heart-score/route.ts",
+        "backend/app.py"
+      ],
+      "standard": "Security hygiene (not a UI defect — escalate, not healed)",
+      "fix": "Strip lanIp in production.",
+      "impacts": [],
+      "screenshot": null
+    },
+    {
+      "id": "D22",
+      "sev": "P3",
+      "title": "Section left edges misaligned on desktop",
+      "evidence": "1920: h2 left edges at 377, 313, 313, 397 px.",
+      "rootCause": "Prevention and Challenge sections use max-w-7xl; How-it-works and Evidence use max-w-6xl, with padding applied at different levels.",
+      "files": [
+        "frontend/components/prevention/PreventionSection.tsx:93",
+        "frontend/components/challenge/ChallengeSection.tsx:13",
+        "frontend/components/cardiome/HowItWorks.tsx:28",
+        "frontend/components/evidence/EvidenceSection.tsx:8"
+      ],
+      "standard": "Layout consistency",
+      "fix": "Share one container width.",
+      "impacts": [
+        [
+          "S4",
+          "visual"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-desktop-1920x1080-full.jpg"
+    },
+    {
+      "id": "D23",
+      "sev": "P3",
+      "title": "Scroll-reveal content is invisible until scrolled",
+      "evidence": "Before scrolling: stat cards show '0.0M', '0s', 'Up to 0%'; aside opacity 0. Final values appear on scroll and under reduced motion.",
+      "rootCause": "IntersectionObserver-driven reveal/count-up.",
+      "files": [
+        "frontend/components/evidence/AnimatedStatCard.tsx"
+      ],
+      "standard": "Robustness (print, crawlers, no-JS)",
+      "fix": "Render final values in SSR markup and animate from them.",
+      "impacts": [
+        [
+          "S5",
+          "states"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-desktop-1920x1080-full.jpg"
+    },
+    {
+      "id": "D24",
+      "sev": "P3",
+      "title": "Hero image is a 209 KB JPEG via plain <img>",
+      "evidence": "Largest asset 209 KB; no next/image, no width/height, no responsive sizes.",
+      "rootCause": "<img src=\"/cardiome-heart.jpg\">.",
+      "files": [
+        "frontend/components/hero/AnimatedHeart.tsx:49-54"
+      ],
+      "standard": "Performance",
+      "fix": "next/image with priority and sizes; AVIF/WebP.",
+      "impacts": [
+        [
+          "S1",
+          "performance"
+        ]
+      ],
+      "screenshot": null
+    },
+    {
+      "id": "D25",
+      "sev": "P2",
+      "title": "Body text below 12 px in hero widgets and form",
+      "evidence": "17 visible leaf text nodes under 12 px on home, minimum 10 px (hero widget captions, 'Height and weight' 11 px).",
+      "rootCause": "text-[10px]/text-[11px] utilities.",
+      "files": [
+        "frontend/components/hero/HeartRateWidget.tsx",
+        "frontend/components/hero/RiskPreviewWidget.tsx",
+        "frontend/components/cardiome/ProfileCard.tsx:181"
+      ],
+      "standard": "Readability",
+      "fix": "Minimum 12 px for informational text.",
+      "impacts": [
+        [
+          "S1",
+          "typography"
+        ],
+        [
+          "S2",
+          "typography"
+        ]
+      ],
+      "screenshot": "screenshots/before/home-desktop-1920x1080.png"
+    },
+    {
+      "id": "D26",
+      "sev": "P3",
+      "title": "/assess uses 10.9 px letter-spaced uppercase labels",
+      "evidence": "Min font 10.88 px, 6 nodes under 12 px.",
+      "rootCause": "Legacy mono label style.",
+      "files": [
+        "frontend/app/globals.css (legacy .field styles)"
+      ],
+      "standard": "Readability",
+      "fix": "Resolved by D10.",
+      "impacts": [
+        [
+          "S8",
+          "typography"
+        ]
+      ],
+      "screenshot": "screenshots/before/assess-mobile-390x844-full.jpg"
+    },
+    {
+      "id": "D27",
+      "sev": "P3",
+      "title": "Selected BMI option is truncated in its select",
+      "evidence": "'Overweight (BMI 25.' cut off at 1440; select width 148 px at 390 and 113 px at 320.",
+      "rootCause": "Long option labels in a quarter-width column.",
+      "files": [
+        "frontend/components/cardiome/ProfileCard.tsx:158-163"
+      ],
+      "standard": "Visual polish",
+      "fix": "Shorter option labels (show the range as helper text).",
+      "impacts": [
+        [
+          "S2",
+          "visual"
+        ],
+        [
+          "S2",
+          "responsive"
+        ]
+      ],
+      "screenshot": "screenshots/states/06-result-1440.png"
+    },
+    {
+      "id": "D29",
+      "sev": "P3",
+      "title": "/assess header container misaligned with page content",
+      "evidence": "1920: logo/nav sit in a centred 1152 px container while the page content starts at x=96 and the dark panel spans the right edge under the header.",
+      "rootCause": "New SiteHeader on legacy full-bleed layout.",
+      "files": [
+        "frontend/app/assess/page.tsx"
+      ],
+      "standard": "Layout consistency",
+      "fix": "Resolved by D10.",
+      "impacts": [
+        [
+          "S8",
+          "visual"
+        ]
+      ],
+      "screenshot": "screenshots/before/assess-desktop-1920x1080.png"
+    }
+  ],
+  "retracted": [
+    {
+      "claim": "Sticky header covers section headings after anchor navigation (raised in the earlier informal review)",
+      "result": "Not reproduced. After clicking 'Product', header bottom = 64 px and #how h2 top = 112 px; the section's own 80 px top padding clears the header."
+    },
+    {
+      "claim": "Elements overflow horizontally on mobile",
+      "result": "Only the decorative hero image wrapper (118% width) extends past the viewport inside an overflow-clipped container; document scrollWidth equals clientWidth at all 5 viewports."
+    },
+    {
+      "claim": "D28 draft: prevention action descriptions clipped at 320 px",
+      "result": "Retracted during source verification. The apparent clipping was the fixed site header overlapping an element screenshot; PreventionSection has no line-clamp. Element screenshots under screenshots/sections/ show the fixed header mid-image for the same reason — capture artefact, not a defect."
+    }
+  ],
+  "passes": [
+    "0 console errors/warnings and 0 failed requests across 15 route × viewport loads (normal motion settings)",
+    "No horizontal scrolling at 1920, 1440, 768, 390 or 320",
+    "Skip link, single header/nav/main/footer landmarks, lang=en, logical h1→h2→h3 outline on home",
+    "Valid end-to-end calculate: API 200 in 932 ms, score + band + matched steps + QR rendered",
+    "Path toggle exposes aria-pressed correctly; mobile menu toggle exposes aria-expanded and labels",
+    "Reduced motion: stat counters render final values (17.9M / 33s / 47.7% / Up to 80%)",
+    "LCP 392 ms (1440) / 532 ms (390), CLS 0–0.001, 694 KB in 17 requests on home (uncached, unthrottled)",
+    "Unknown routes return a real 404"
+  ],
+  "notVerified": [
+    "No /style-guide/ directory exists — scored against WCAG 2.2 AA and the rubric only; no product-specific design standards to verify against",
+    "Dark theme: not supported by the app (no prefers-color-scheme rules) — treated as not applicable",
+    "Throttled (slow 4G / CPU 4×) performance and Lighthouse scores",
+    "Screen-reader output (NVDA/VoiceOver) — inferred from the accessibility tree only",
+    "Challenge steps 2–4, daily check-in, report, and prevention 'Build My Plan' flows",
+    "/assess form submission and its error/success states",
+    "Backend failure path (scoring service down / 503) in the main form",
+    "Browsers other than Chromium"
+  ]
+};
+const RES = {
+  "run": {
+    "id": "audit-2026-11-25-01",
+    "mode": "AUDIT",
+    "date": "2026-11-25",
+    "target": "https://vitapulse-ten.vercel.app/",
+    "source": "vitaPulse @ 6881d7a (main, clean working tree)",
+    "spec": "UI-HEALING-V4.md",
+    "tooling": "Playwright MCP (Chromium), in-page DOM/a11y/contrast scripts, PerformanceObserver (LCP/CLS), source review",
+    "codeModified": false,
+    "repairCycles": 0
+  },
+  "screens": [
+    {
+      "id": "S1",
+      "name": "Home · Hero",
+      "scores": {
+        "visual": 9,
+        "usability": 7,
+        "responsive": 7,
+        "a11y": 7.0,
+        "functional": 8,
+        "typography": 9,
+        "performance": 9.5,
+        "states": null
+      },
+      "overall": 7.92,
+      "provisional": false,
+      "categoriesBelow8": [
+        "usability",
+        "responsive",
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04",
+        "D06",
+        "D07"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S2",
+      "name": "Home · Risk assessment (form + risk signal)",
+      "scores": {
+        "visual": 9.5,
+        "usability": 9.5,
+        "responsive": 8.5,
+        "a11y": 2,
+        "functional": 10,
+        "typography": 9,
+        "performance": 10,
+        "states": 7
+      },
+      "overall": 8.15,
+      "provisional": false,
+      "categoriesBelow8": [
+        "a11y",
+        "states"
+      ],
+      "openP0P1": [
+        "D01",
+        "D02",
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S3",
+      "name": "Home · Prevention plans",
+      "scores": {
+        "visual": 10,
+        "usability": 10,
+        "responsive": 10,
+        "a11y": 8,
+        "functional": null,
+        "typography": 10,
+        "performance": 10,
+        "states": null
+      },
+      "overall": 9.62,
+      "provisional": true,
+      "categoriesBelow8": [],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S4",
+      "name": "Home · Health trends & 30-day challenge",
+      "scores": {
+        "visual": 9.5,
+        "usability": 9.5,
+        "responsive": 10,
+        "a11y": 7.5,
+        "functional": null,
+        "typography": 10,
+        "performance": 10,
+        "states": 9.5
+      },
+      "overall": 9.32,
+      "provisional": true,
+      "categoriesBelow8": [
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S5",
+      "name": "Home · Evidence (stats + chart)",
+      "scores": {
+        "visual": 9,
+        "usability": 10,
+        "responsive": 9,
+        "a11y": 6.5,
+        "functional": 10,
+        "typography": 10,
+        "performance": 10,
+        "states": 9.5
+      },
+      "overall": 9.1,
+      "provisional": false,
+      "categoriesBelow8": [
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S6",
+      "name": "Global shell (header, mobile menu, footer)",
+      "scores": {
+        "visual": 10,
+        "usability": 9,
+        "responsive": 10,
+        "a11y": 6.5,
+        "functional": 9.5,
+        "typography": 10,
+        "performance": 10,
+        "states": 10
+      },
+      "overall": 9.25,
+      "provisional": false,
+      "categoriesBelow8": [
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S7",
+      "name": "Shared result /result/[id]",
+      "scores": {
+        "visual": 10,
+        "usability": 9,
+        "responsive": 10,
+        "a11y": 7,
+        "functional": 10,
+        "typography": 10,
+        "performance": 9,
+        "states": 9
+      },
+      "overall": 9.3,
+      "provisional": false,
+      "categoriesBelow8": [
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S8",
+      "name": "Legacy reading page /assess",
+      "scores": {
+        "visual": 8.5,
+        "usability": 9,
+        "responsive": 10,
+        "a11y": null,
+        "functional": null,
+        "typography": 9.5,
+        "performance": 10,
+        "states": null
+      },
+      "overall": 9.23,
+      "provisional": true,
+      "categoriesBelow8": [],
+      "openP0P1": [],
+      "gate": "FAIL"
+    }
+  ],
+  "appOverall": 8.99,
+  "categoryAverages": {
+    "visual": 9.44,
+    "usability": 9.12,
+    "responsive": 9.31,
+    "a11y": 6.36,
+    "functional": 9.5,
+    "typography": 9.69,
+    "performance": 9.81,
+    "states": 9.0
+  },
+  "defectCounts": {
+    "P0": 0,
+    "P1": 5,
+    "P2": 12,
+    "P3": 14
+  },
+  "totalDefects": 31,
+  "releaseReadiness": "NOT READY — quality gates fail (open P1 defects; Accessibility below 8/10 on 6 of the 7 screens where it was measured; 4 screens have unverified categories)"
+};
+const CATS = [["visual","Visual design & consistency"],["usability","Usability & navigation"],["responsive","Responsive design"],["a11y","Accessibility (WCAG 2.2 AA)"],["functional","Functional interactions"],["typography","Typography & readability"],["performance","Performance"],["states","Interface states & feedback"]];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cls = v => v >= 9 ? "s-good" : v >= 8 ? "s-warn" : "s-bad";
+const fmt = v => (Math.round(v * 10) / 10).toFixed(1);
+const screenName = id => (DATA.screens.find(s => s.id === id) || {}).name || id;
+
+document.getElementById("meta").innerHTML =
+  `<span>${esc(DATA.run.date)} · ${esc(DATA.run.id)}</span><span><a href="${esc(DATA.run.target)}">${esc(DATA.run.target.replace(/^https?:\/\//,""))}</a></span><span>${esc(DATA.run.source)}</span><span>Code modified: no · Repair cycles: 0</span>`;
+
+document.getElementById("readiness").innerHTML = `Release readiness: ${esc(RES.releaseReadiness)}<small>0 of ${RES.screens.length} screens pass the quality gates. Brand-red contrast (D04) is the only P1 on screens S3–S7 and comes from one shared colour, so a single token change clears it.</small>`;
+
+const dc = RES.defectCounts;
+const kp = [
+  [RES.appOverall.toFixed(2), "App mean score / 10 — below the 9.0 gate; all screens fail"],
+  [fmt(RES.categoryAverages.a11y), "Accessibility average — lowest category"],
+  [dc.P0 + " / " + dc.P1, "P0 / P1 defects open"],
+  [dc.P2 + " / " + dc.P3, "P2 / P3 defects open"],
+  ["15 + 14", "Viewport captures + interaction states"],
+  ["0", "Console errors (normal motion) · 1 under reduced motion"]
+];
+document.getElementById("kpis").innerHTML = kp.map(([v,l]) => `<div class="kpi"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
+
+// matrix
+(function(){
+  const t = document.getElementById("matrix");
+  let h = `<thead><tr><th scope="col">Screen</th>${CATS.map(([k,l]) => `<th scope="col" class="num" title="${esc(l)}">${esc(l.split(" ")[0])}<br><span style="font-weight:400">${Math.round(DATA.scoringRule.weights[k]*100)}%</span></th>`).join("")}<th scope="col" class="num">Overall</th><th scope="col" class="num">Gate</th></tr></thead><tbody>`;
+  for (const r of RES.screens) {
+    const s = DATA.screens.find(x => x.id === r.id);
+    h += `<tr><th scope="row" style="background:none;position:static;color:var(--ink);font-size:13.5px">${esc(r.id)} · ${esc(r.name)}<span class="prov">${esc(s.route)}</span></th>`;
+    for (const [k] of CATS) {
+      const v = r.scores[k];
+      if (v === null) { const why = s.excluded[k] || ""; h += `<td class="num"><span class="cell s-nv" title="${esc(why)}">${why.startsWith("NA") ? "NA" : "NV"}</span></td>`; }
+      else h += `<td class="num"><span class="cell ${cls(v)}">${fmt(v)}</span></td>`;
+    }
+    h += `<td class="num"><span class="cell ${cls(r.overall)}">${fmt(r.overall)}</span>${r.provisional ? '<span class="prov">provisional</span>' : ""}</td><td class="num"><span class="gate ${r.gate}">${r.gate}</span>${r.openP0P1.length ? `<span class="prov">${esc(r.openP0P1.join(", "))}</span>` : ""}</td></tr>`;
+  }
+  t.innerHTML = h + "</tbody>";
+})();
+
+// category bars
+document.getElementById("catbars").innerHTML = CATS.map(([k,l]) => {
+  const v = RES.categoryAverages[k];
+  const col = v >= 9 ? "var(--good)" : v >= 8 ? "var(--warn)" : "var(--bad)";
+  return `<div class="bar"><span>${esc(l)}</span><div class="track" role="img" aria-label="${esc(l)} ${fmt(v)} out of 10"><div class="fill" style="width:${v*10}%;background:${col}"></div></div><b style="font-variant-numeric:tabular-nums">${fmt(v)}</b></div>`;
+}).join("") + `<p class="note" style="margin:4px 0 0">Mean over screens where the category was measured. Gate threshold: 8 per category.</p>`;
+
+// defects
+const order = {P0:0,P1:1,P2:2,P3:3};
+const defs = [...DATA.defects].sort((a,b) => order[a.sev]-order[b.sev] || a.id.localeCompare(b.id, undefined, {numeric:true}));
+let sevFilter = "all";
+function renderDefects(){
+  const list = defs.filter(d => sevFilter === "all" || d.sev === sevFilter);
+  document.getElementById("defects").innerHTML = list.map(d => {
+    const scr = [...new Set(d.impacts.map(i => i[0]))];
+    const impacts = d.impacts.length ? d.impacts.map(([s,c]) => `${s}/${(CATS.find(x=>x[0]===c)||[c,c])[1].split(" ")[0]}`).join(", ") : "Not scored (escalation)";
+    return `<details class="def"><summary><span class="sev ${d.sev}">${d.sev}</span><span class="id">${esc(d.id)}</span><span class="t">${esc(d.title)}</span><span class="sc">${esc(scr.join(" · ") || "—")}</span></summary>
+      <dl class="dgrid">
+        <dt>Evidence</dt><dd>${esc(d.evidence)}</dd>
+        <dt>Root cause</dt><dd>${esc(d.rootCause)}</dd>
+        <dt>Files</dt><dd>${d.files.map(f => `<code>${esc(f)}</code>`).join(" ")}</dd>
+        <dt>Standard</dt><dd>${esc(d.standard)}</dd>
+        <dt>Recommended fix</dt><dd>${esc(d.fix)}</dd>
+        <dt>Score impact</dt><dd>${esc(impacts)}</dd>
+        ${d.screenshot ? `<dt>Screenshot</dt><dd><a href="${esc(d.screenshot)}" data-lb="${esc(d.screenshot)}">${esc(d.screenshot)}</a></dd>` : ""}
+      </dl></details>`;
+  }).join("");
+}
+(function(){
+  const f = document.getElementById("filters");
+  const opts = [["all", `All (${defs.length})`], ...["P0","P1","P2","P3"].map(s => [s, `${s} (${defs.filter(d=>d.sev===s).length})`])];
+  f.innerHTML = opts.map(([v,l]) => `<button type="button" data-v="${v}" aria-pressed="${v==="all"}">${esc(l)}</button>`).join("");
+  f.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; sevFilter = b.dataset.v; f.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x===b)); renderDefects(); });
+  renderDefects();
+})();
+
+// gallery
+const VPS = [["desktop-1920x1080","Desktop 1920×1080"],["laptop-1440x900","Laptop 1440×900"],["tablet-768x1024","Tablet 768×1024"],["mobile-390x844","Mobile 390×844"],["small-mobile-320x568","Small mobile 320×568"]];
+const ROUTES = [["home","Home /"],["assess","Legacy /assess"],["result-invalid","Result (not available)"]];
+const STATES = [
+ ["01-anchor-product-1440.png","Nav → Product anchor (header clears heading)"],["02-validation-errors-1440.png","Validation errors (empty submit)"],["03-tooltip-open-1440.png","Info tip open"],["04-form-filled-1440.png","Form complete"],["05-calculating-1440.png","Calculating"],["06-result-1440.png","Result 0.14 · Lower + QR"],["07-prevention-living-1440.png","Prevention: 'I live with heart disease'"],["08-challenge-started-1440.png","Challenge step 1 (desktop)"],["09-shared-result-390.png","Shared result page (valid id)"],["10-404-390.png","Unknown route 404"],["11-mobile-menu-open-390.png","Mobile menu open"],["12-focus-skip-link-1440.png","Keyboard: skip link focus"],["13-focus-hero-1440.png","Keyboard: header CTA focus ring"],["14-challenge-setup-390.png","Challenge step 1 (mobile)"]];
+const SECTIONS = [["assessment-390.png","Assessment · 390"],["assessment-320.png","Assessment · 320"],["prevention-390.png","Prevention · 390"],["prevention-320.png","Prevention · 320"],["trends-390.png","Trends · 390"],["trends-320.png","Trends · 320"],["evidence-390.png","Evidence · 390"],["evidence-320.png","Evidence · 320"],["assess-320.png","/assess · 320 full"]];
+const TABS = [["vp","By viewport (first screen)"],["full","Full pages"],["states","Interaction states"],["sections","Mobile sections"]];
+let tab = "vp";
+function renderGallery(){
+  let items = [];
+  if (tab === "vp" || tab === "full") for (const [r,rl] of ROUTES) for (const [v,vl] of VPS) items.push([`screenshots/before/${r}-${v}${tab==="full"?"-full.jpg":".png"}`, `<b>${esc(rl)}</b><br>${esc(vl)}`]);
+  if (tab === "states") items = STATES.map(([f,l]) => [`screenshots/states/${f}`, `<b>${esc(l)}</b>`]);
+  if (tab === "sections") items = SECTIONS.map(([f,l]) => [`screenshots/sections/${f}`, `<b>${esc(l)}</b><br>Fixed header appears mid-image (capture artefact)`]);
+  document.getElementById("gallery").innerHTML = items.map(([src,cap]) => `<figure><a href="${src}" data-lb="${src}"><img src="${src}" alt="" loading="lazy"></a><figcaption>${cap}</figcaption></figure>`).join("");
+}
+(function(){
+  const t = document.getElementById("gtabs");
+  t.innerHTML = TABS.map(([k,l]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k===tab}">${esc(l)}</button>`).join("");
+  t.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.k; t.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x===b)); renderGallery(); });
+  renderGallery();
+})();
+
+// lightbox
+const lb = document.getElementById("lb");
+document.addEventListener("click", e => { const a = e.target.closest("[data-lb]"); if (!a || !lb.showModal) return; e.preventDefault(); document.getElementById("lbimg").src = a.dataset.lb; document.getElementById("lbcap").textContent = a.dataset.lb; lb.showModal(); });
+document.getElementById("lbclose").onclick = () => lb.close();
+lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+
+// roadmap (recommendations — projected, not measured)
+const ROAD = [
+  ["1 · Unblock the gates (P1, shared root causes first)", ["D04 — add a text-safe red token (e.g. #D90016, 4.9:1) for text and button fills; keep #FF1724 for decoration and large display type. One shared change clears the only P1 on S3–S7.","D01 — give Drugs, Glucose and Systolic explicit labels; move TipButton out of <label>.","D02 — link errors with aria-describedby and focus the first invalid field.","D06 — stop branching markup on useReducedMotion during render (CSS media query instead).","D07 — on small screens put the hero copy and CTA before the illustration."]],
+  ["2 · Clarity and feedback (P2)", ["D03 — role=status on the risk result.","D09 — 24 px minimum hit areas for info buttons.","D13 — fixed chart ticks and a responsive label column.","D16a — give 'Product', 'Try VitaPulse' and 'See how it works' distinct destinations.","D17a–c — h1 + way back on the shared result, notFound() and a loading state.","D10 — escalate: retire or redirect the legacy /assess route.","D05, D11, D25 — caption contrast, hero copy, 12 px minimum text."]],
+  ["3 · Polish (P3)", ["D12, D14, D15, D18–D20, D22–D24, D26, D27, D29 — see defect list.","D21 — escalate to backend: drop lanIp from production responses."]],
+  ["4 · Close coverage gaps before HEAL", ["Add /style-guide/ (tokens, type scale, component rules) so future audits can score against product standards.","Run throttled Lighthouse (mobile), a real screen reader pass, and the challenge, plan and backend-failure flows listed under Not verified."]]
+];
+document.getElementById("road").innerHTML = ROAD.map(([h,items]) => `<div class="card"><h3>${esc(h)}</h3><ol>${items.map(i => `<li>${esc(i)}</li>`).join("")}</ol></div>`).join("") + `<p class="note">These are recommendations. No fix has been applied or validated, and no projected score is claimed.</p>`;
+
+document.getElementById("passes").innerHTML = DATA.passes.map(p => `<li>${esc(p)}</li>`).join("");
+document.getElementById("nv").innerHTML = DATA.notVerified.map(p => `<li>${esc(p)}</li>`).join("");
+document.getElementById("retracted").innerHTML = DATA.retracted.map(p => `<li><b>${esc(p.claim)}</b> — ${esc(p.result)}</li>`).join("");
+
+document.getElementById("runrec").innerHTML = `<tbody>${[
+  ["Mode","AUDIT (inspect, score, recommend; no code modifications)"],
+  ["Tooling",DATA.run.tooling],
+  ["Viewports","1920×1080, 1440×900, 768×1024, 390×844, 320×568"],
+  ["Routes","/, /assess, /result/[id] (valid and invalid), unknown route"],
+  ["Standards","WCAG 2.2 AA + V4 rubric. No /style-guide/ in the repository."],
+  ["Themes","Light only. The app has no dark theme."],
+  ["Before screenshots","screenshots/before/ (30 files), states/ (14), sections/ (9)"],
+  ["After / diff screenshots","Not applicable. AUDIT mode makes no changes."],
+  ["Files modified","None"],
+  ["Repair cycles","0"],
+  ["Git checkpoint","Not created (no modifications). Source at 6881d7a, clean working tree."]
+].map(([k,v]) => `<tr><th scope="row" style="width:200px;position:static">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody>`;
+</script>
+</body>
+</html>

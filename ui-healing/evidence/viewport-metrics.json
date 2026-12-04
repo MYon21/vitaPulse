@@ -1,0 +1,44 @@
+{
+  "source": "Playwright MCP sweep, 2026-11-25, production https://vitapulse-ten.vercel.app (Chromium, warm cache unless noted)",
+  "note": "clientW < viewport width on some rows = classic scrollbar (15 px) in the headed browser. transfer sizes in this sweep are cache-affected; see coldLoad for uncached numbers.",
+  "sweep": [
+    {"route":"/","viewport":"1920x1080","status":200,"clientW":1905,"scrollW":1905,"docH":4902,"h1Top":271,"ctaTop":583,"ctaAboveFold":true,"unlabeledFields":["select","input[placeholder=mg/dL]","input[placeholder=128]"],"smallTargets":12,"minFontPx":10,"textNodesUnder12px":17,"dclMs":97},
+    {"route":"/","viewport":"1440x900","status":200,"clientW":1425,"scrollW":1425,"docH":4902,"h1Top":271,"ctaTop":583,"ctaAboveFold":true,"unlabeledFields":["select","input[placeholder=mg/dL]","input[placeholder=128]"],"smallTargets":12,"minFontPx":10,"textNodesUnder12px":17,"dclMs":118},
+    {"route":"/","viewport":"768x1024","status":200,"clientW":753,"scrollW":753,"docH":5754,"h1Top":224,"ctaTop":577,"ctaAboveFold":true,"unlabeledFields":["select","input[placeholder=mg/dL]","input[placeholder=128]"],"smallTargets":11,"minFontPx":10,"textNodesUnder12px":17,"dclMs":107},
+    {"route":"/","viewport":"390x844","status":200,"clientW":375,"scrollW":375,"docH":8905,"h1Top":556,"ctaTop":909,"ctaAboveFold":false,"unlabeledFields":["select","input[placeholder=mg/dL]","input[placeholder=128]"],"smallTargets":8,"minFontPx":10,"textNodesUnder12px":17,"dclMs":101},
+    {"route":"/","viewport":"320x568","status":200,"clientW":305,"scrollW":305,"docH":10217,"h1Top":572,"ctaTop":954,"ctaAboveFold":false,"unlabeledFields":["select","input[placeholder=mg/dL]","input[placeholder=128]"],"smallTargets":8,"minFontPx":10,"textNodesUnder12px":17,"dclMs":155},
+    {"route":"/assess","viewport":"1920x1080","status":200,"scrollW":1920,"clientW":1920,"docH":1257,"h1Top":179,"unlabeledFields":[],"minFontPx":10.88,"textNodesUnder12px":6,"dclMs":257},
+    {"route":"/assess","viewport":"1440x900","status":200,"scrollW":1440,"clientW":1440,"docH":1228,"h1Top":179,"unlabeledFields":[],"minFontPx":10.88,"dclMs":134},
+    {"route":"/assess","viewport":"768x1024","status":200,"scrollW":768,"clientW":768,"docH":1240,"h1Top":179,"unlabeledFields":[],"minFontPx":10.88,"dclMs":103},
+    {"route":"/assess","viewport":"390x844","status":200,"scrollW":390,"clientW":390,"docH":1928,"h1Top":166,"unlabeledFields":[],"minFontPx":10.88,"dclMs":79},
+    {"route":"/assess","viewport":"320x568","status":200,"scrollW":320,"clientW":320,"docH":2039,"h1Top":166,"unlabeledFields":[],"minFontPx":10.88,"dclMs":86},
+    {"route":"/result/invalid-id-000000000","viewport":"1920x1080","status":200,"h1Top":128,"dclMs":7610,"note":"first (cold) request"},
+    {"route":"/result/invalid-id-000000000","viewport":"1440x900","status":200,"h1Top":128,"dclMs":181},
+    {"route":"/result/invalid-id-000000000","viewport":"768x1024","status":200,"h1Top":128,"dclMs":240},
+    {"route":"/result/invalid-id-000000000","viewport":"390x844","status":200,"h1Top":128,"dclMs":206},
+    {"route":"/result/invalid-id-000000000","viewport":"320x568","status":200,"h1Top":128,"dclMs":178}
+  ],
+  "consoleErrors": { "normalMotion": 0, "failedRequests": 0, "reducedMotion": "React error #418 on 2/2 home loads (1440, 390)" },
+  "coldLoad": [
+    {"page":"/","viewport":"1440x900","ttfbMs":38,"dclMs":279,"lcpMs":392,"cls":0,"kb":694,"requests":17},
+    {"page":"/","viewport":"390x844","ttfbMs":94,"dclMs":529,"lcpMs":532,"cls":0.001,"kb":694,"requests":17},
+    {"page":"/assess","viewport":"390x844","ttfbMs":111,"dclMs":277,"lcpMs":352,"cls":0,"kb":265,"requests":15},
+    {"page":"/result/<valid>","viewport":"390x844","ttfbMs":45,"dclMs":1248,"lcpMs":1372,"cls":0,"kb":257,"requests":14}
+  ],
+  "coldLoadConditions": "Cache disabled via CDP; no network or CPU throttling — results are optimistic for real mobile devices.",
+  "interactions": {
+    "anchorProduct": {"headerBottom":64,"h2Top":112,"verdict":"heading clear of header"},
+    "emptySubmit": {"ariaInvalid":10,"ariaDescribedBy":0,"focusAfter":"Calculate my risk signal","liveRegionsInForm":0},
+    "validCalculate": {"apiStatus":200,"ms":932,"score":0.1377,"band":"Lower","liveRegionsInResultCard":0},
+    "mobileMenu": {"ariaExpandedToggles":true,"escapeCloses":false},
+    "challengeStart": {"setupStepShown":"Step 1 of 4","focusMovedToPanel":false},
+    "sharedResult": {"status":200,"h1":null,"links":["VitaPulse (logo)"]},
+    "unknownRoute": {"status":404},
+    "reducedMotionStats": ["17.9M","33s","47.7%","Up to 80%"]
+  },
+  "contrastFailures": [
+    {"pair":"#FFFFFF on #FF1724","ratio":3.89,"sizes":"14px semibold","examples":["Try VitaPulse","Calculate my risk signal","Build My Plan"]},
+    {"pair":"#FF1724 on #FFFFFF","ratio":3.89,"sizes":"11–14px","examples":["AI CARDIOVASCULAR RISK SCREENING","Not a clinical result","47.7%","Height and weight"]},
+    {"pair":"#98A2B3 on #FFFFFF","ratio":2.58,"sizes":"12–14px","examples":["Stat sources","© 2026"]}
+  ]
+}

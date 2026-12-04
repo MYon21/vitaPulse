@@ -1,0 +1,219 @@
+{
+  "run": {
+    "id": "audit-2026-11-25-01",
+    "mode": "AUDIT",
+    "date": "2026-11-25",
+    "target": "https://vitapulse-ten.vercel.app/",
+    "source": "vitaPulse @ 6881d7a (main, clean working tree)",
+    "spec": "UI-HEALING-V4.md",
+    "tooling": "Playwright MCP (Chromium), in-page DOM/a11y/contrast scripts, PerformanceObserver (LCP/CLS), source review",
+    "codeModified": false,
+    "repairCycles": 0
+  },
+  "screens": [
+    {
+      "id": "S1",
+      "name": "Home · Hero",
+      "scores": {
+        "visual": 9,
+        "usability": 7,
+        "responsive": 7,
+        "a11y": 7.0,
+        "functional": 8,
+        "typography": 9,
+        "performance": 9.5,
+        "states": null
+      },
+      "overall": 7.92,
+      "provisional": false,
+      "categoriesBelow8": [
+        "usability",
+        "responsive",
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04",
+        "D06",
+        "D07"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S2",
+      "name": "Home · Risk assessment (form + risk signal)",
+      "scores": {
+        "visual": 9.5,
+        "usability": 9.5,
+        "responsive": 8.5,
+        "a11y": 2,
+        "functional": 10,
+        "typography": 9,
+        "performance": 10,
+        "states": 7
+      },
+      "overall": 8.15,
+      "provisional": false,
+      "categoriesBelow8": [
+        "a11y",
+        "states"
+      ],
+      "openP0P1": [
+        "D01",
+        "D02",
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S3",
+      "name": "Home · Prevention plans",
+      "scores": {
+        "visual": 10,
+        "usability": 10,
+        "responsive": 10,
+        "a11y": 8,
+        "functional": null,
+        "typography": 10,
+        "performance": 10,
+        "states": null
+      },
+      "overall": 9.62,
+      "provisional": true,
+      "categoriesBelow8": [],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S4",
+      "name": "Home · Health trends & 30-day challenge",
+      "scores": {
+        "visual": 9.5,
+        "usability": 9.5,
+        "responsive": 10,
+        "a11y": 7.5,
+        "functional": null,
+        "typography": 10,
+        "performance": 10,
+        "states": 9.5
+      },
+      "overall": 9.32,
+      "provisional": true,
+      "categoriesBelow8": [
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S5",
+      "name": "Home · Evidence (stats + chart)",
+      "scores": {
+        "visual": 9,
+        "usability": 10,
+        "responsive": 9,
+        "a11y": 6.5,
+        "functional": 10,
+        "typography": 10,
+        "performance": 10,
+        "states": 9.5
+      },
+      "overall": 9.1,
+      "provisional": false,
+      "categoriesBelow8": [
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S6",
+      "name": "Global shell (header, mobile menu, footer)",
+      "scores": {
+        "visual": 10,
+        "usability": 9,
+        "responsive": 10,
+        "a11y": 6.5,
+        "functional": 9.5,
+        "typography": 10,
+        "performance": 10,
+        "states": 10
+      },
+      "overall": 9.25,
+      "provisional": false,
+      "categoriesBelow8": [
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S7",
+      "name": "Shared result /result/[id]",
+      "scores": {
+        "visual": 10,
+        "usability": 9,
+        "responsive": 10,
+        "a11y": 7,
+        "functional": 10,
+        "typography": 10,
+        "performance": 9,
+        "states": 9
+      },
+      "overall": 9.3,
+      "provisional": false,
+      "categoriesBelow8": [
+        "a11y"
+      ],
+      "openP0P1": [
+        "D04"
+      ],
+      "gate": "FAIL"
+    },
+    {
+      "id": "S8",
+      "name": "Legacy reading page /assess",
+      "scores": {
+        "visual": 8.5,
+        "usability": 9,
+        "responsive": 10,
+        "a11y": null,
+        "functional": null,
+        "typography": 9.5,
+        "performance": 10,
+        "states": null
+      },
+      "overall": 9.23,
+      "provisional": true,
+      "categoriesBelow8": [],
+      "openP0P1": [],
+      "gate": "FAIL"
+    }
+  ],
+  "appOverall": 8.99,
+  "categoryAverages": {
+    "visual": 9.44,
+    "usability": 9.12,
+    "responsive": 9.31,
+    "a11y": 6.36,
+    "functional": 9.5,
+    "typography": 9.69,
+    "performance": 9.81,
+    "states": 9.0
+  },
+  "defectCounts": {
+    "P0": 0,
+    "P1": 5,
+    "P2": 12,
+    "P3": 14
+  },
+  "totalDefects": 31,
+  "releaseReadiness": "NOT READY — quality gates fail (open P1 defects; Accessibility below 8/10 on 6 of the 7 screens where it was measured; 4 screens have unverified categories)"
+}
